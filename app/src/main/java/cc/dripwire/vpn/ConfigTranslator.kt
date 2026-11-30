@@ -76,13 +76,17 @@ object ConfigTranslator {
             ?: root.optString("tag").takeIf { it.isNotBlank() }
             ?: "dripwire"
         val socksPort = findInboundSocksPort(root) ?: DEFAULT_SOCKS_PORT
+        // A split-tunnel config (e.g. "only route these game domains/IPs through the proxy,
+        // everything else direct") carries its rules in this sibling block, not inside any one
+        // outbound — captured here so XrayStyleJsonParser can wire it into the built Xray config.
+        val routing = root.optJSONObject("routing")
 
         for (i in 0 until outbounds.length()) {
             val ob = outbounds.getJSONObject(i)
             val xrayProtocol = ob.optString("protocol").takeIf { it.isNotBlank() }
             if (xrayProtocol != null) {
                 if (xrayProtocol in PASSTHROUGH_PROTOCOLS) continue
-                return XrayStyleJsonParser.build(ob, xrayProtocol, remarks, socksPort)
+                return XrayStyleJsonParser.build(ob, xrayProtocol, remarks, socksPort, routing)
             }
             val singBoxType = ob.optString("type").takeIf { it.isNotBlank() }
             if (singBoxType != null) {

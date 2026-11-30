@@ -16,7 +16,19 @@ import org.json.JSONObject
  */
 object XrayConfigBuilder {
 
-    fun build(outbound: ProxyOutbound, socksPort: Int): String {
+    /** Outbound tags from a source config that mean "don't use the proxy" — mapped to this
+     * app's own "direct" (freedom) outbound when carrying routing rules over (see [build]). */
+    private val DIRECT_LIKE_TAGS = setOf("direct", "freedom", "blackhole", "block", "dns", "reject")
+
+    /**
+     * @param routing the source config's top-level "routing" object (domainStrategy + rules),
+     * if any — e.g. a split-tunnel config that routes only specific game domains/IPs through the
+     * proxy and sends everything else "direct". Rule content (domain/ip/port/network matchers)
+     * is copied through as-is since Xray-core itself understands and evaluates it; only each
+     * rule's outboundTag is remapped, since this app always builds exactly two outbounds, always
+     * tagged "proxy" and "direct" — the source config may have used different tag names.
+     */
+    fun build(outbound: ProxyOutbound, socksPort: Int, routing: JSONObject? = null): String {
         val root = JSONObject()
         root.put("log", JSONObject().put("loglevel", "warning"))
 
@@ -37,7 +49,31 @@ object XrayConfigBuilder {
         val direct = JSONObject().put("tag", "direct").put("protocol", "freedom")
         root.put("outbounds", JSONArray().put(out).put(direct))
 
+        buildRouting(routing)?.let { root.put("routing", it) }
+
         return root.toString(2)
+    }
+
+    private fun buildRouting(routing: JSONObject?): JSONObject? {
+        val rules = routing?.optJSONArray("rules") ?: return null
+        if (rules.length() == 0) return null
+
+        val remappedRules = JSONArray()
+        for (i in 0 until rules.length()) {
+            val srcRule = rules.optJSONObject(i) ?: continue
+            // Deep-copy so we never mutate the caller's JSON, then just swap the outboundTag —
+            // every other field (domain/ip/port/network matchers) is Xray's own native rule
+            // syntax and is passed through completely unchanged.
+            val rule = JSONObject(srcRule.toString())
+            val srcTag = srcRule.optString("outboundTag")
+            rule.put("outboundTag", if (srcTag.lowercase() in DIRECT_LIKE_TAGS) "direct" else "proxy")
+            remappedRules.put(rule)
+        }
+        if (remappedRules.length() == 0) return null
+
+        return JSONObject()
+            .put("domainStrategy", routing.optString("domainStrategy", "AsIs").ifBlank { "AsIs" })
+            .put("rules", remappedRules)
     }
 
     private fun buildSettings(o: ProxyOutbound): JSONObject = when (o.protocol) {

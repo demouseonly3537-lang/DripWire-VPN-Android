@@ -12,13 +12,25 @@ import org.json.JSONObject
  */
 object XrayStyleJsonParser {
 
-    fun build(ob: JSONObject, protocol: String, remarks: String, socksPort: Int): TunnelPlan {
+    fun build(
+        ob: JSONObject,
+        protocol: String,
+        remarks: String,
+        socksPort: Int,
+        routing: JSONObject? = null,
+    ): TunnelPlan {
         if (protocol == "hysteria" || protocol == "hysteria2") {
+            // Hysteria runs as its own separate native engine (not Xray-core), so Xray-style
+            // routing rules don't apply to it — a hysteria outbound is always full-tunnel.
             return buildHysteriaPlan(ob, remarks, socksPort)
         }
         val outbound = buildProxyOutbound(ob, protocol)
         return TunnelPlan.ViaXray(
-            remarks, socksPort, outbound.address, outbound.port, XrayConfigBuilder.build(outbound, socksPort),
+            remarks,
+            socksPort,
+            outbound.address,
+            outbound.port,
+            XrayConfigBuilder.build(outbound, socksPort, routing),
         )
     }
 
