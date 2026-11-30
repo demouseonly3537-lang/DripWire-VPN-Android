@@ -131,6 +131,21 @@ object XrayStyleJsonParser {
                     port = server.optInt("port", 1080),
                     username = user?.optString("user")?.takeIf { it.isNotBlank() },
                     password = user?.optString("pass")?.takeIf { it.isNotBlank() },
+                    // socks can be wrapped in TLS ("SOCKS5 over TLS") just like any other Xray
+                    // outbound — this was previously dropped entirely, silently connecting in
+                    // plaintext to servers that require TLS and were therefore unreachable.
+                    network = stream?.optString("network")?.takeIf { it.isNotBlank() } ?: "tcp",
+                    security = stream?.optString("security")?.takeIf { it.isNotBlank() } ?: "none",
+                    sni = tls?.optString("serverName") ?: reality?.optString("serverName"),
+                    alpn = alpn,
+                    fingerprint = tls?.optString("fingerprint") ?: reality?.optString("fingerprint"),
+                    allowInsecure = tls?.optBoolean("allowInsecure", false) ?: false,
+                    realityPublicKey = reality?.optString("publicKey"),
+                    realityShortId = reality?.optString("shortId"),
+                    realitySpiderX = reality?.optString("spiderX"),
+                    wsPath = stream?.optJSONObject("wsSettings")?.optString("path"),
+                    wsHost = stream?.optJSONObject("wsSettings")?.optJSONObject("headers")?.optString("Host"),
+                    grpcServiceName = stream?.optJSONObject("grpcSettings")?.optString("serviceName"),
                 )
             }
 
