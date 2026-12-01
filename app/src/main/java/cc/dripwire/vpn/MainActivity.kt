@@ -111,7 +111,6 @@ class MainActivity : AppCompatActivity() {
         binding.navSupport.setOnClickListener(comingSoon)
         binding.serverChip.setOnClickListener(comingSoon)
         binding.langChip.setOnClickListener(comingSoon)
-        binding.addSubscriptionBanner.setOnClickListener(comingSoon)
     }
 
     override fun onDestroy() {

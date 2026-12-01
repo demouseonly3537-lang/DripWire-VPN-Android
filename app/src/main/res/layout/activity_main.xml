@@ -494,58 +494,9 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- Add-subscription banner (not wired to a real plan picker yet — taps show a
-                     "coming soon" toast, same as Stats/Support). -->
-                <LinearLayout
-                    android:id="@+id/addSubscriptionBanner"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:background="@drawable/bg_subscription_banner"
-                    android:contentDescription="@string/cd_add_subscription"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="14dp"
-                        android:text="@string/glyph_crown"
-                        android:textSize="26sp" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/label_add_subscription"
-                            android:textColor="@color/text_primary"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="@string/label_add_subscription_subtitle"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/bg_icon_circle_purple"
-                        android:gravity="center"
-                        android:text="@string/glyph_add"
-                        android:textColor="@color/brand_red"
-                        android:textSize="16sp" />
-                </LinearLayout>
+                <!-- No separate "Add Subscription" banner here on purpose: the pinned
+                     Connect/Disconnect button below is this dashboard's one action, instead of
+                     having two separate button-like elements on the same screen. -->
             </LinearLayout>
 
             <!-- Error banner — hidden unless there is something to show. Never shows raw JSON/codes,
