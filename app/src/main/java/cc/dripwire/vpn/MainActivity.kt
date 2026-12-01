@@ -1,18 +1,25 @@
 package cc.dripwire.vpn
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.SharedPreferences
 import android.net.VpnService
 import android.os.Bundle
+import android.text.SpannableStringBuilder
 import android.text.method.HideReturnsTransformationMethod
 import android.text.method.PasswordTransformationMethod
+import android.text.style.ForegroundColorSpan
 import android.view.View
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import cc.dripwire.vpn.databinding.ActivityMainBinding
 import cc.dripwire.vpn.license.DeviceIdentity
 import cc.dripwire.vpn.license.LicenseClient
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 import kotlin.concurrent.thread
 
@@ -66,6 +73,21 @@ class MainActivity : AppCompatActivity() {
         prefs = getSharedPreferences("dripwire", MODE_PRIVATE)
         binding.keyInput.setText(prefs.getString(PREF_LAST_KEY, ""))
 
+        // "Format: RKX-XXXXX-XXXXX-XXXXX" — the example part is rendered in the brand red,
+        // matching the reference screen; built once in code since plain string resources can't
+        // carry a partial color span.
+        val hintPrefix = "Format: "
+        val hintExample = "RKX-XXXXX-XXXXX-XXXXX"
+        val formatHint = SpannableStringBuilder(hintPrefix + hintExample).apply {
+            setSpan(
+                ForegroundColorSpan(ContextCompat.getColor(this@MainActivity, R.color.brand_red)),
+                hintPrefix.length,
+                hintPrefix.length + hintExample.length,
+                0,
+            )
+        }
+        binding.keyFormatHint.text = formatHint
+
         DripwireVpnService.statusListener = { status -> runOnUiThread { render(status) } }
 
         binding.connectButton.setOnClickListener {
@@ -77,6 +99,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.keyVisibilityToggle.setOnClickListener { toggleKeyVisibility() }
+        binding.copyKeyButton.setOnClickListener { copyKeyToClipboard() }
 
         val comingSoon = View.OnClickListener {
             Toast.makeText(this, R.string.toast_coming_soon, Toast.LENGTH_SHORT).show()
@@ -86,6 +109,9 @@ class MainActivity : AppCompatActivity() {
         binding.gearButton.setOnClickListener(comingSoon)
         binding.navStats.setOnClickListener(comingSoon)
         binding.navSupport.setOnClickListener(comingSoon)
+        binding.serverChip.setOnClickListener(comingSoon)
+        binding.langChip.setOnClickListener(comingSoon)
+        binding.addSubscriptionBanner.setOnClickListener(comingSoon)
     }
 
     override fun onDestroy() {
@@ -123,7 +149,13 @@ class MainActivity : AppCompatActivity() {
         thread {
             when (val result = LicenseClient.activate(key, deviceId, deviceName)) {
                 is LicenseClient.ActivateResult.Success -> {
-                    prefs.edit().putString(PREF_LAST_KEY, key).apply()
+                    prefs.edit()
+                        .putString(PREF_LAST_KEY, key)
+                        // Persisted (not just kept in memory) so the "ACTIVATED" stat card still
+                        // shows a real date after the app/process is restarted while the tunnel
+                        // from an earlier activation is still running.
+                        .putLong(PREF_ACTIVATED_AT, result.serverTime)
+                        .apply()
                     pendingConfig = result.config
                     pendingExpiresAt = result.expiresAt
                     pendingServerTime = result.serverTime
@@ -231,6 +263,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showKeyEntry() {
+        binding.idleHeaderGroup.visibility = View.VISIBLE
+        binding.connectedHeaderGroup.visibility = View.GONE
         binding.enterKeyPromptText.visibility = View.VISIBLE
         binding.keyInputLayout.visibility = View.VISIBLE
         binding.keyFormatHint.visibility = View.VISIBLE
@@ -243,30 +277,44 @@ class MainActivity : AppCompatActivity() {
         pingMs: Int?,
         isLiveConnected: Boolean,
     ) {
+        binding.idleHeaderGroup.visibility = View.GONE
+        binding.connectedHeaderGroup.visibility = View.VISIBLE
         binding.enterKeyPromptText.visibility = View.GONE
         binding.keyInputLayout.visibility = View.GONE
         binding.keyFormatHint.visibility = View.GONE
         binding.connectedCard.visibility = View.VISIBLE
 
+        binding.keyValueText.text = currentKeyForDisplay()
         binding.deviceValueText.text = deviceLabel.ifBlank { DeviceIdentity.displayName() }
         binding.timeRemainingValueText.text = formatTimeRemaining(expiresAt)
+        binding.expiresAtValueText.text = formatDate(expiresAt)
+        binding.activatedAtValueText.text = formatDate(
+            prefs.getLong(PREF_ACTIVATED_AT, -1L).takeIf { it > 0 } ?: pendingServerTime,
+        )
 
-        if (isLiveConnected) {
-            binding.activatedHeadlineText.setText(R.string.status_connected_title)
-            binding.activatedSubtitleText.setText(R.string.status_connected_subtitle)
-            binding.pingRow.visibility = View.VISIBLE
-            binding.pingValueText.text = if (pingMs == null) {
-                getString(R.string.ping_measuring)
-            } else {
-                getString(R.string.ping_value_ms, pingMs)
-            }
-            binding.statusBadgeText.setText(R.string.status_pill_connected)
-        } else {
-            binding.activatedHeadlineText.setText(R.string.status_activated_title)
-            binding.activatedSubtitleText.setText(R.string.status_activated_subtitle)
-            binding.pingRow.visibility = View.GONE
-            binding.statusBadgeText.setText(R.string.status_pill_activated)
-        }
+        // ping is still measured internally by DripwireVpnService (heartbeat uses it), it's just
+        // not shown on this redesigned dashboard — the reference screens don't have a ping row.
+        binding.statusBadgeText.setText(
+            if (isLiveConnected) R.string.status_pill_connected else R.string.status_pill_activated,
+        )
+    }
+
+    /** The key shown/copied on the dashboard — falls back to the last-saved key so it's still
+     * correct if the app process restarted while an earlier activation's tunnel is still up. */
+    private fun currentKeyForDisplay(): String =
+        pendingKey.ifBlank { prefs.getString(PREF_LAST_KEY, "").orEmpty() }
+
+    private fun copyKeyToClipboard() {
+        val key = currentKeyForDisplay()
+        if (key.isBlank()) return
+        val clipboard = ContextCompat.getSystemService(this, ClipboardManager::class.java)
+        clipboard?.setPrimaryClip(ClipData.newPlainText("RakshakX key", key))
+        Toast.makeText(this, R.string.toast_key_copied, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun formatDate(millis: Long?): String {
+        if (millis == null || millis <= 0) return "—"
+        return DATE_FORMAT.format(Date(millis))
     }
 
     private fun showError(message: String) {
@@ -307,5 +355,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val PREF_LAST_KEY = "last_license_key"
+        private const val PREF_ACTIVATED_AT = "last_activated_at"
+        private val DATE_FORMAT = SimpleDateFormat("d MMM yyyy", Locale.US)
     }
 }

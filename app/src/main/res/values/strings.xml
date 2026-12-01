@@ -14,21 +14,35 @@
     <string name="status_checking_key">Checking your key…</string>
     <string name="status_starting">Connecting…</string>
 
-    <!-- Connected / activated "SaaS" details card -->
+    <!-- Connected / activated dashboard -->
     <string name="label_status">Status</string>
-    <string name="label_device">Device</string>
-    <string name="label_time_remaining">Key Expiry</string>
+    <string name="label_device">DEVICE</string>
+    <string name="label_time_remaining">TIME LEFT</string>
     <string name="label_ping">Live Ping</string>
     <string name="status_activated_title">Key Activated!</string>
     <string name="status_activated_subtitle">Enjoy Premium Access 👑</string>
     <string name="status_connected_title">Protected &amp; Connected</string>
     <string name="status_connected_subtitle">Your tunnel is live</string>
-    <string name="status_pill_activated">Your key is valid • Ready to connect</string>
-    <string name="status_pill_connected">Protected • Tunnel active</string>
+    <string name="status_pill_activated">ACTIVATED</string>
+    <string name="status_pill_connected">ONLINE</string>
     <string name="ping_measuring">Measuring…</string>
     <string name="ping_unavailable">Unavailable</string>
     <string name="ping_value_ms">%1$d ms</string>
     <string name="time_expired">Expired</string>
+
+    <string name="label_server">SERVER</string>
+    <string name="label_lang">EN</string>
+    <string name="label_last_refreshed">LAST REFRESHED</string>
+    <string name="label_just_now">JUST NOW</string>
+    <string name="label_key">KEY</string>
+    <string name="btn_copy">COPY</string>
+    <string name="toast_key_copied">Key copied</string>
+    <string name="label_activated_at">ACTIVATED</string>
+    <string name="label_expires_at">EXPIRES</string>
+    <string name="label_add_subscription">ADD SUBSCRIPTION</string>
+    <string name="label_add_subscription_subtitle">Unlock more features and enjoy unlimited access</string>
+    <string name="cd_copy_key">Copy key</string>
+    <string name="cd_add_subscription">Add subscription</string>
 
     <!-- Bottom navigation (Home is this screen; the others are placeholders for now) -->
     <string name="nav_home">Home</string>
@@ -57,6 +71,15 @@
     <string name="glyph_signal">📶</string>
     <string name="glyph_device">📱</string>
     <string name="glyph_check">✓</string>
+    <string name="glyph_shield">🛡</string>
+    <string name="glyph_calendar">📅</string>
+    <string name="glyph_lightning">⚡</string>
+    <string name="glyph_crown">👑</string>
+    <string name="glyph_globe">🌐</string>
+    <string name="glyph_server">🖥</string>
+    <string name="glyph_copy">📋</string>
+    <string name="glyph_add">➕</string>
+    <string name="glyph_dropdown">▾</string>
 
     <!-- Errors shown in the banner — always plain-English, never a raw code or JSON -->
     <string name="status_error">%1$s</string>

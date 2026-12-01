@@ -1,27 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- RakshakX neon palette — dark cyberpunk background with cyan/purple/magenta accents,
-         matched to the app's launcher icon and the "Free Fire Antiban Panel" brand screens. -->
-    <color name="bg_top">#140B2E</color>
-    <color name="bg_mid">#0A0718</color>
-    <color name="bg_bottom">#050410</color>
+    <!-- RakshakX "Free Fire Antiban Panel" palette — black battlefield background with a hot-red
+         accent, matched to the app's launcher icon/hero art and the reference brand screens. -->
+    <color name="bg_top">#1A0303</color>
+    <color name="bg_mid">#0D0101</color>
+    <color name="bg_bottom">#000000</color>
 
-    <color name="neon_cyan">#22D3EE</color>
-    <color name="neon_blue">#3B82F6</color>
-    <color name="neon_purple">#A855F7</color>
-    <color name="neon_magenta">#E879F9</color>
+    <color name="brand_red">#FF1A2B</color>
+    <color name="brand_red_dim">#B3121F</color>
+    <color name="brand_red_dark">#4D0A10</color>
+    <color name="accent_gold">#F5B942</color>
     <color name="neon_green">#4ADE80</color>
     <color name="neon_green_dim">#16A34A</color>
-    <color name="neon_red">#F87171</color>
+    <color name="neon_red">#FF4D4D</color>
     <color name="neon_red_dim">#DC2626</color>
 
-    <color name="text_primary">#F5F5FF</color>
-    <color name="text_secondary">#9CA3D4</color>
-    <color name="text_muted">#6B7299</color>
+    <!-- Kept for any leftover reference — mapped onto the red theme rather than left unused. -->
+    <color name="neon_cyan">#FF4D4D</color>
+    <color name="neon_blue">#FF4D4D</color>
+    <color name="neon_purple">#FF1A2B</color>
+    <color name="neon_magenta">#FF4D4D</color>
 
-    <color name="card_fill">#15112C</color>
-    <color name="card_fill_dim">#100D24</color>
-    <color name="divider">#2A2854</color>
+    <color name="text_primary">#F5F5F7</color>
+    <color name="text_secondary">#A9A3A6</color>
+    <color name="text_muted">#746E70</color>
+
+    <color name="card_fill">#120404</color>
+    <color name="card_fill_dim">#0A0202</color>
+    <color name="divider">#3D1418</color>
 
     <color name="error_bg">#2A1116</color>
     <color name="success_bg">#0C2416</color>
