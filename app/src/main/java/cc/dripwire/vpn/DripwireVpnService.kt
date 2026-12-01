@@ -46,8 +46,25 @@ class DripwireVpnService : VpnService() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_DISCONNECT -> {
-                teardown()
-                stopSelf()
+                // teardown() calls into the native hev-socks5-tunnel JNI library and destroys
+                // the engine process — this app has no separate :vpn process (see the
+                // statusListener doc below), so onStartCommand runs on the same main thread as
+                // the whole app's UI. Running that synchronously here, as this used to, meant a
+                // slow native stop call blocked the main thread (at best a frozen/ANR-ing UI, at
+                // worst the whole app appearing to "just close") every time the user tapped
+                // Disconnect. Doing it on a background thread, like connect() already does,
+                // fixes that; the try/catch is a safety net so a teardown failure reports an
+                // error instead of taking an uncaught exception down with it.
+                Thread {
+                    try {
+                        teardown()
+                    } catch (e: Exception) {
+                        Log.e(TAG, "teardown on disconnect failed", e)
+                        broadcastStatus(Status.Idle)
+                    } finally {
+                        stopSelf()
+                    }
+                }.apply { isDaemon = true }.start()
                 return START_NOT_STICKY
             }
             else -> {
